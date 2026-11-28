@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Saç Renklendirme Eğitimi</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Renk Eğitimi">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<style>
+/* Layout: one 16:9 stage centred on black, rotated 90° when the phone is held upright. */
+:root {
+  --ground: #000000;
+  --panel: #1e1719;
+  --line: #3a2e31;
+  --ink: #f4f1f1;
+  --muted: #a8999c;
+  --copper: #c9784a;
+  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--ui);
+  overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent; touch-action: none; }
+#viewer { position: fixed; inset: 0; }
+#stage { position: absolute; left: 50%; top: 50%; transform-origin: center; background: var(--panel);
+  box-shadow: 0 0 0 1px #111; overflow: hidden; }
+#stage img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block;
+  object-fit: contain; pointer-events: none; transition: opacity .18s ease; }
+#stage img.off { opacity: 0; }
+#progress { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--copper); transition: width .25s ease; }
+
+/* Overlay controls, shown on a centre tap */
+#bar { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px; background: rgba(20, 15, 16, .9); opacity: 0; pointer-events: none; transition: opacity .2s; }
+#viewer.ui #bar { opacity: 1; pointer-events: auto; }
+#bar .sec { flex: 1; min-width: 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bar .count { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.btn { appearance: none; border: 1px solid var(--line); background: #1e1719cc; color: var(--ink); font: 600 13px var(--ui);
+  border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.btn:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+#hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; color: var(--muted);
+  background: #000a; padding: 6px 12px; border-radius: 999px; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none; }
+#viewer.ui #hint { opacity: 1; }
+
+/* Overview grid */
+#grid { position: fixed; inset: 0; background: var(--ground); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px) max(16px, env(safe-area-inset-left, 0px)); }
+#grid header { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: calc(-12px - env(safe-area-inset-top, 0px));
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 0 12px; margin-top: calc(-12px - env(safe-area-inset-top, 0px)); background: var(--ground); z-index: 2; }
+#grid h1 { font: 700 18px var(--ui); margin: 0; }
+#grid h2 { font: 600 12px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--copper); margin: 22px 0 10px; }
+#grid .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+#grid button.tile { appearance: none; border: 0; padding: 0; background: var(--panel); border-radius: 6px; overflow: hidden; cursor: pointer;
+  position: relative; aspect-ratio: 16 / 9; max-width: 100%; }
+#grid button.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#grid button.tile span { position: absolute; left: 6px; bottom: 6px; font: 600 11px var(--ui); background: #000b; color: var(--ink);
+  padding: 2px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+#grid button.tile.now { outline: 2px solid var(--copper); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { #stage img, #progress, #bar, #hint { transition: none; } }
+</style>
+</head>
+<body>
+<div id="viewer" aria-label="Saç Renklendirme Eğitimi">
+  <div id="stage" role="img" aria-live="polite">
+    <img id="imgA" alt="">
+    <img id="imgB" alt="" class="off">
+    <div id="progress"></div>
+    <div id="bar">
+      <span class="sec" id="sec"></span>
+      <span class="count" id="count"></span>
+      <button class="btn" id="openGrid" type="button">Tüm slaytlar</button>
+    </div>
+    <div id="hint">Kaydır ya da kenarlara dokun · ortaya dokun: menü</div>
+  </div>
+</div>
+<div id="grid" hidden>
+  <header><h1>Saç Renklendirme Eğitimi</h1><button class="btn" id="closeGrid" type="button">Kapat</button></header>
+  <div id="gridBody"></div>
+</div>
+<script>
+(function () {
+  var N = 46;
+  var SECTIONS = [["Giriş",1,3],["Temel Seviye",4,16],["Orta Seviye",17,28],["İleri Seviye",29,40],["Analiz ve Salon Uygulaması",41,45],["Kapanış",46,46]];
+  var src = function (i) { return "slides/s" + String(i).padStart(2, "0") + ".jpg"; };
+  var viewer = document.getElementById("viewer"), stage = document.getElementById("stage");
+  var imgs = [document.getElementById("imgA"), document.getElementById("imgB")], front = 0;
+  var cur = 1, rotated = false, uiTimer = null;
+
+  function sectionOf(i) { for (var k = 0; k < SECTIONS.length; k++) if (i >= SECTIONS[k][1] && i <= SECTIONS[k][2]) return SECTIONS[k][0]; return ""; }
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  // Fit a 16:9 stage into the screen; when the phone is upright, rotate it so the slide still reads landscape.
+  function layout() {
+    var W = window.innerWidth, H = window.innerHeight;
+    rotated = H > W;
+    var aw = rotated ? H : W, ah = rotated ? W : H;
+    var w = Math.min(aw, ah * 16 / 9), h = w * 9 / 16;
+    stage.style.width = w + "px"; stage.style.height = h + "px";
+    stage.style.transform = "translate(-50%,-50%)" + (rotated ? " rotate(90deg)" : "");
+  }
+
+  function show(i, instant) {
+    i = Math.max(1, Math.min(N, i));
+    var next = imgs[1 - front], prev = imgs[front];
+    var go = function () {
+      next.classList.remove("off"); prev.classList.add("off"); front = 1 - front;
+    };
+    next.alt = "Slayt " + i;
+    if (next.getAttribute("src") === src(i) && next.complete) go();
+    else { next.onload = go; next.src = src(i); }
+    cur = i;
+    document.getElementById("count").textContent = i + " / " + N;
+    document.getElementById("sec").textContent = sectionOf(i);
+    document.getElementById("progress").style.width = (i / N * 100) + "%";
+    store("sr-slide", String(i));
+    if (location.hash !== "#s" + i) history.replaceState(null, "", "#s" + i);
+    [i + 1, i + 2, i - 1].forEach(function (j) { if (j >= 1 && j <= N) { var p = new Image(); p.src = src(j); } });
+  }
+
+  function flashUI() {
+    viewer.classList.add("ui"); clearTimeout(uiTimer);
+    uiTimer = setTimeout(function () { viewer.classList.remove("ui"); }, 3500);
+  }
+  function toggleUI() { if (viewer.classList.contains("ui")) { viewer.classList.remove("ui"); clearTimeout(uiTimer); } else flashUI(); }
+
+  // Touch: position and swipe direction are measured along the slide's own x axis, whichever way the phone is held.
+  var t0 = null;
+  function along(t) { return rotated ? { a: t.clientY, b: window.innerWidth - t.clientX } : { a: t.clientX, b: t.clientY }; }
+  viewer.addEventListener("touchstart", function (e) { if (e.target.closest(".btn")) return; var p = along(e.touches[0]); t0 = { a: p.a, b: p.b, t: Date.now() }; }, { passive: true });
+  viewer.addEventListener("touchend", function (e) {
+    if (!t0) return; var p = along(e.changedTouches[0]); var da = p.a - t0.a, db = p.b - t0.b;
+    var len = rotated ? window.innerHeight : window.innerWidth;
+    if (Math.abs(da) > 40 && Math.abs(da) > Math.abs(db)) show(cur + (da < 0 ? 1 : -1));
+    else if (Math.abs(da) < 12 && Math.abs(db) < 12) tap(p.a / len);
+    t0 = null; e.preventDefault();
+  });
+  viewer.addEventListener("click", function (e) {
+    if (e.target.closest(".btn") || "ontouchstart" in window) return;
+    var r = stage.getBoundingClientRect(); tap((e.clientX - r.left) / r.width);
+  });
+  function tap(f) { if (f > 0.7) show(cur + 1); else if (f < 0.3) show(cur - 1); else toggleUI(); }
+
+  document.addEventListener("keydown", function (e) {
+    if (!document.getElementById("grid").hidden) { if (e.key === "Escape") closeGrid(); return; }
+    if (["ArrowRight", "PageDown", " "].indexOf(e.key) > -1) { e.preventDefault(); show(cur + 1); }
+    else if (["ArrowLeft", "PageUp"].indexOf(e.key) > -1) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === "Home") show(1); else if (e.key === "End") show(N);
+  });
+
+  // Overview grid, built once
+  var built = false;
+  function openGrid() {
+    var grid = document.getElementById("grid"), body = document.getElementById("gridBody");
+    if (!built) {
+      SECTIONS.forEach(function (s) {
+        var h = document.createElement("h2"); h.textContent = s[0]; body.appendChild(h);
+        var tiles = document.createElement("div"); tiles.className = "tiles";
+        for (var i = s[1]; i <= s[2]; i++) (function (i) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "tile"; b.dataset.i = i;
+          b.setAttribute("aria-label", "Slayt " + i);
+          b.innerHTML = '<img loading="lazy" alt="" src="' + src(i) + '"><span>' + i + "</span>";
+          b.addEventListener("click", function () { closeGrid(); show(i); });
+          tiles.appendChild(b);
+        })(i);
+        body.appendChild(tiles);
+      });
+      built = true;
+    }
+    Array.prototype.forEach.call(body.querySelectorAll(".tile"), function (b) { b.classList.toggle("now", +b.dataset.i === cur); });
+    grid.hidden = false;
+    var now = body.querySelector(".tile.now"); if (now) now.scrollIntoView({ block: "center" });
+  }
+  function closeGrid() { document.getElementById("grid").hidden = true; }
+  document.getElementById("openGrid").addEventListener("click", function (e) { e.stopPropagation(); openGrid(); });
+  document.getElementById("closeGrid").addEventListener("click", closeGrid);
+  ["touchstart", "touchend"].forEach(function (ev) { document.getElementById("openGrid").addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+
+  window.addEventListener("resize", layout);
+  window.addEventListener("orientationchange", function () { setTimeout(layout, 250); });
+  window.addEventListener("hashchange", function () { var m = /^#s(\d+)$/.exec(location.hash); if (m && +m[1] !== cur) show(+m[1]); });
+
+  layout();
+  var m = /^#s(\d+)$/.exec(location.hash);
+  show(m ? +m[1] : (+load("sr-slide") || 1), true);
+  flashUI();
+})();
+</script>
+</body>
+</html>
