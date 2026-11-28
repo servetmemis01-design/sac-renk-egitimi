@@ -85,14 +85,14 @@ body { margin: 0; background: var(--ground); color: var(--ink); font-family: var
     <div id="progress"></div>
     <div id="levels" hidden>
       <button class="lvl" type="button" data-go="4" style="--c:#3e8e6a">Temel <small>1–10</small></button>
-      <button class="lvl" type="button" data-go="17" style="--c:#b98712">Orta <small>11–20</small></button>
-      <button class="lvl" type="button" data-go="29" style="--c:#b83a3a">İleri <small>21–30</small></button>
+      <button class="lvl" type="button" data-go="18" style="--c:#b98712">Orta <small>11–20</small></button>
+      <button class="lvl" type="button" data-go="30" style="--c:#b83a3a">İleri <small>21–30</small></button>
     </div>
     <div id="bar">
       <span class="sec" id="sec"></span>
       <button class="btn jump" type="button" data-go="4" style="--c:#3e8e6a">Temel</button>
-      <button class="btn jump" type="button" data-go="17" style="--c:#b98712">Orta</button>
-      <button class="btn jump" type="button" data-go="29" style="--c:#b83a3a">İleri</button>
+      <button class="btn jump" type="button" data-go="18" style="--c:#b98712">Orta</button>
+      <button class="btn jump" type="button" data-go="30" style="--c:#b83a3a">İleri</button>
       <span class="count" id="count"></span>
       <button class="btn" id="openGrid" type="button">Tüm slaytlar</button>
     </div>
@@ -105,8 +105,8 @@ body { margin: 0; background: var(--ground); color: var(--ink); font-family: var
 </div>
 <script>
 (function () {
-  var N = 46;
-  var SECTIONS = [["Giriş",1,3],["Temel Seviye",4,16],["Orta Seviye",17,28],["İleri Seviye",29,40],["Analiz ve Salon Uygulaması",41,45],["Kapanış",46,46]];
+  var N = 47;
+  var SECTIONS = [["Giriş",1,3],["Temel Seviye",4,17],["Orta Seviye",18,29],["İleri Seviye",30,41],["Analiz ve Salon Uygulaması",42,46],["Kapanış",47,47]];
   var src = function (i) { return "slides/s" + String(i).padStart(2, "0") + ".jpg"; };
   var viewer = document.getElementById("viewer"), stage = document.getElementById("stage");
   var imgs = [document.getElementById("imgA"), document.getElementById("imgB")], front = 0;
@@ -141,7 +141,7 @@ body { margin: 0; background: var(--ground); color: var(--ink); font-family: var
     document.getElementById("sec").textContent = sectionOf(i);
     document.getElementById("progress").style.width = (i / N * 100) + "%";
     document.getElementById("levels").hidden = i !== 1;
-    var lv = i >= 29 ? "29" : i >= 17 ? "17" : i >= 4 ? "4" : "";
+    var lv = i >= 30 ? "30" : i >= 18 ? "18" : i >= 4 ? "4" : "";
     Array.prototype.forEach.call(document.querySelectorAll("#bar .jump"), function (b) { b.classList.toggle("on", b.dataset.go === lv); });
     store("sr-slide", String(i));
     if (location.hash !== "#s" + i) history.replaceState(null, "", "#s" + i);
