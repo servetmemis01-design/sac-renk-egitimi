@@ -48,8 +48,8 @@ body { margin: 0; background: var(--ground); color: var(--ink); font-family: var
   border-radius: 999px; padding: 8px 14px; cursor: pointer; }
 .btn:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
 /* Level jump buttons: 1em = one slide inch (set from JS). On the cover they sit over the printed level dots. */
-#levels { position: absolute; left: .8em; top: 5.52em; display: flex; gap: .25em; }
-.lvl { appearance: none; border: 0; cursor: pointer; min-width: 7.5em; font: 700 .2em var(--ui); color: #fff;
+#levels { position: absolute; left: .8em; top: 5.48em; display: flex; gap: .2em; background: #1e1719; padding: .04em .04em .04em 0; }
+.lvl { appearance: none; border: 0; cursor: pointer; min-width: 6.3em; justify-content: center; font: 700 .2em var(--ui); color: #fff;
   padding: .6em 1.1em; border-radius: 999px; background: var(--c); box-shadow: 0 .2em .6em #0006; display: flex; align-items: center; gap: .5em; }
 .lvl small { font-weight: 500; opacity: .85; font-size: 1em; }
 .lvl:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -91,21 +91,23 @@ body { margin: 0; background: var(--ground); color: var(--ink); font-family: var
     <div id="progress"></div>
     <div id="levels" hidden>
       <button class="lvl" type="button" data-go="4" style="--c:#3e8e6a">Temel <small>1–10</small></button>
-      <button class="lvl" type="button" data-go="39" style="--c:#b98712">Orta <small>11–20</small></button>
-      <button class="lvl" type="button" data-go="51" style="--c:#b83a3a">İleri <small>21–30</small></button>
+      <button class="lvl" type="button" data-go="18" style="--c:#b98712">Orta <small>11–20</small></button>
+      <button class="lvl" type="button" data-go="30" style="--c:#b83a3a">İleri <small>21–30</small></button>
+      <button class="lvl" type="button" data-go="42" style="--c:#b8693a">20 Analiz</button>
     </div>
     <div id="anCards" hidden>
-      <button class="hot" type="button" data-go="18" aria-label="1–5. analizlere git" style="left:0.8em;top:3.55em;width:2.75em;height:2.6em"></button>
-      <button class="hot" type="button" data-go="23" aria-label="6–10. analizlere git" style="left:3.793333333333334em;top:3.55em;width:2.75em;height:2.6em"></button>
-      <button class="hot" type="button" data-go="28" aria-label="11–15. analizlere git" style="left:6.786666666666667em;top:3.55em;width:2.75em;height:2.6em"></button>
-      <button class="hot" type="button" data-go="33" aria-label="16–20. analizlere git" style="left:9.780000000000001em;top:3.55em;width:2.75em;height:2.6em"></button>
+      <button class="hot" type="button" data-go="43" aria-label="1–5. analizlere git" style="left:0.8em;top:3.55em;width:2.75em;height:2.6em"></button>
+      <button class="hot" type="button" data-go="48" aria-label="6–10. analizlere git" style="left:3.793333333333334em;top:3.55em;width:2.75em;height:2.6em"></button>
+      <button class="hot" type="button" data-go="53" aria-label="11–15. analizlere git" style="left:6.786666666666667em;top:3.55em;width:2.75em;height:2.6em"></button>
+      <button class="hot" type="button" data-go="58" aria-label="16–20. analizlere git" style="left:9.780000000000001em;top:3.55em;width:2.75em;height:2.6em"></button>
     </div>
-    <button id="backList" type="button" data-go="17" hidden>‹ 20 analiz listesi</button>
+    <button id="backList" type="button" data-go="42" hidden>‹ 20 analiz listesi</button>
     <div id="bar">
       <span class="sec" id="sec"></span>
       <button class="btn jump" type="button" data-go="4" style="--c:#3e8e6a">Temel</button>
-      <button class="btn jump" type="button" data-go="39" style="--c:#b98712">Orta</button>
-      <button class="btn jump" type="button" data-go="51" style="--c:#b83a3a">İleri</button>
+      <button class="btn jump" type="button" data-go="18" style="--c:#b98712">Orta</button>
+      <button class="btn jump" type="button" data-go="30" style="--c:#b83a3a">İleri</button>
+      <button class="btn jump" type="button" data-go="42" style="--c:#b8693a">Analiz</button>
       <span class="count" id="count"></span>
       <button class="btn" id="openGrid" type="button">Tüm slaytlar</button>
     </div>
@@ -119,7 +121,7 @@ body { margin: 0; background: var(--ground); color: var(--ink); font-family: var
 <script>
 (function () {
   var N = 64;
-  var SECTIONS = [["Giriş",1,3],["Temel Seviye ve 20 Renk Analizi",4,38],["Orta Seviye",39,50],["İleri Seviye",51,62],["Salon Uygulaması",63,63],["Kapanış",64,64]];
+  var SECTIONS = [["Giriş",1,3],["Temel Seviye",4,17],["Orta Seviye",18,29],["İleri Seviye",30,41],["20 Temel Renk Analizi",42,62],["Salon Uygulaması",63,63],["Kapanış",64,64]];
   var src = function (i) { return "slides/s" + String(i).padStart(2, "0") + ".jpg"; };
   var viewer = document.getElementById("viewer"), stage = document.getElementById("stage");
   var imgs = [document.getElementById("imgA"), document.getElementById("imgB")], front = 0;
@@ -154,9 +156,9 @@ body { margin: 0; background: var(--ground); color: var(--ink); font-family: var
     document.getElementById("sec").textContent = sectionOf(i);
     document.getElementById("progress").style.width = (i / N * 100) + "%";
     document.getElementById("levels").hidden = i !== 1;
-    document.getElementById("anCards").hidden = i !== 17;
-    document.getElementById("backList").hidden = i < 18 || i > 37;
-    var lv = i >= 51 ? "51" : i >= 39 ? "39" : i >= 4 ? "4" : "";
+    document.getElementById("anCards").hidden = i !== 42;
+    document.getElementById("backList").hidden = i < 43 || i > 62;
+    var lv = i > 62 ? "" : i >= 42 ? "42" : i >= 30 ? "30" : i >= 18 ? "18" : i >= 4 ? "4" : "";
     Array.prototype.forEach.call(document.querySelectorAll("#bar .jump"), function (b) { b.classList.toggle("on", b.dataset.go === lv); });
     store("sr-slide", String(i));
     if (location.hash !== "#s" + i) history.replaceState(null, "", "#s" + i);
